@@ -1,0 +1,36 @@
+/* DK Post Sync for Google Docs: settings page. */
+.dknm-gdocs .nav-tab .dknm-gdocs-dot { margin-right: 6px; vertical-align: 0; }
+.dknm-gdocs .dknm-gdocs-cards { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0 8px; }
+.dknm-gdocs .dknm-gdocs-card { background: #fff; border: 1px solid #c3c4c7; border-radius: 4px; padding: 12px 16px; min-width: 140px; display: flex; flex-direction: column; }
+.dknm-gdocs .dknm-gdocs-card.is-alert { border-color: #d63638; }
+.dknm-gdocs .dknm-gdocs-card.is-alert .dknm-gdocs-num { color: #d63638; }
+.dknm-gdocs .dknm-gdocs-num { font-size: 26px; font-weight: 600; line-height: 1.2; }
+.dknm-gdocs .dknm-gdocs-label { color: #50575e; }
+.dknm-gdocs .dknm-gdocs-meta { color: #50575e; margin: 0 0 16px; }
+.dknm-gdocs .dknm-gdocs-panel { background: #fff; border: 1px solid #c3c4c7; border-radius: 4px; padding: 4px 16px 16px; margin: 16px 0; max-width: 1200px; }
+.dknm-gdocs .dknm-gdocs-panel h2 .count { color: #50575e; font-weight: 400; font-size: 14px; }
+.dknm-gdocs .dknm-gdocs-buttons .button-link-delete { margin-left: 8px; vertical-align: middle; }
+.dknm-gdocs .dknm-gdocs-progress { margin: 12px 0; max-width: 600px; }
+.dknm-gdocs .dknm-gdocs-bar { height: 10px; background: #f0f0f1; border-radius: 5px; overflow: hidden; }
+.dknm-gdocs .dknm-gdocs-bar span { display: block; height: 100%; width: 0; background: #2271b1; transition: width .3s; }
+.dknm-gdocs .dknm-gdocs-status { font-weight: 600; }
+.dknm-gdocs .dknm-gdocs-status.is-error { color: #d63638; }
+.dknm-gdocs .dknm-gdocs-status.is-ok { color: #00a32a; }
+.dknm-gdocs .dknm-gdocs-table td { vertical-align: top; }
+.dknm-gdocs .dknm-gdocs-err { color: #d63638; max-width: 420px; word-break: break-word; }
+.dknm-gdocs .dknm-gdocs-id { color: #8c8f94; }
+.dknm-gdocs .dknm-gdocs-ev-failed td, .dknm-gdocs .dknm-gdocs-ev-error td:nth-child(2) { color: #d63638; }
+.dknm-gdocs .dknm-gdocs-ev-created td:nth-child(2) { color: #00a32a; }
+.dknm-gdocs .dknm-gdocs-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #d63638; margin-right: 4px; }
+.dknm-gdocs .dknm-gdocs-dot.is-on { background: #00a32a; }
+.dknm-gdocs .dknm-gdocs-state { font-size: 14px; }
+.dknm-gdocs .dknm-gdocs-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0 4px; }
+.dknm-gdocs .dknm-gdocs-actions form { margin: 0; }
+.dknm-gdocs .dknm-gdocs-copy { display: flex; gap: 6px; max-width: 760px; }
+.dknm-gdocs .dknm-gdocs-copy input { flex: 1; }
+.dknm-gdocs .dknm-gdocs-warn { color: #b32d2e; font-weight: 600; }
+.dknm-gdocs .dknm-gdocs-steps li { margin-bottom: 6px; }
+.dknm-gdocs .dknm-gdocs-gate .dashicons { color: #996800; }
+/* Gated: everything that talks to Google is greyed out and inert. */
+.dknm-gdocs .dknm-gdocs-body.is-gated { opacity: .5; filter: grayscale( 1 ); pointer-events: none; user-select: none; }
+.dknm-gdocs .dknm-gdocs-disclaimer { color: #646970; font-size: 12px; margin: 8px 0 0; max-width: 1200px; }
