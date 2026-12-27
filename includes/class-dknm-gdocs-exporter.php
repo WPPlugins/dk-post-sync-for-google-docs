@@ -62,6 +62,9 @@ final class DKNM_GDOCS_Exporter {
 		[ $content, $content_images ] = self::clean( self::render_content( $post ) );
 		$images                      += $content_images;
 
+		[ $header_html, $header_images ] = self::header_block( $post );
+		$images                          = $header_images + $images;
+
 		$rows = array(
 			'Title'              => esc_html( $name ),
 			'URL'                => '<a href="' . esc_url( $url ) . '">' . esc_html( $url ) . '</a>',
@@ -95,6 +98,7 @@ final class DKNM_GDOCS_Exporter {
 		}
 
 		$html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' . esc_html( $name ) . '</title></head><body>'
+			. $header_html
 			. '<h1>' . esc_html( $name ) . '</h1>'
 			. '<h2>Post Details</h2>' . $table
 			. ( $featured_html ? '<h2>Featured Image</h2>' . $featured_html : '' )
@@ -107,6 +111,30 @@ final class DKNM_GDOCS_Exporter {
 			'description' => $url . ' — ' . wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) . ' post #' . $post->ID,
 			'html'        => $html,
 		);
+	}
+
+	/**
+	 * Optional HTML header from settings, with placeholders replaced and
+	 * cleaned the same way as post content. Empty when no header is set.
+	 *
+	 * @param WP_Post $post Post.
+	 * @return array{0:string,1:array<string,string>} HTML and images.
+	 */
+	private static function header_block( WP_Post $post ) {
+		$raw = DKNM_GDOCS_Settings::doc_header();
+		if ( '' === trim( $raw ) ) {
+			return array( '', array() );
+		}
+		$replaced = str_replace(
+			array( '{post_title}', '{permalink}', '{date}' ),
+			array(
+				esc_html( trim( wp_specialchars_decode( $post->post_title, ENT_QUOTES ) ) ),
+				esc_url( (string) get_permalink( $post ) ),
+				esc_html( (string) get_the_date( (string) get_option( 'date_format' ), $post ) ),
+			),
+			$raw
+		);
+		return self::clean( $replaced );
 	}
 
 	/**

@@ -21,7 +21,7 @@ if ( is_array( $dknm_gdocs_token ) && ! empty( $dknm_gdocs_token['refresh_token'
 	);
 }
 
-foreach ( array( 'dknm_gdocs_settings', 'dknm_gdocs_client_secret', 'dknm_gdocs_token', 'dknm_gdocs_schema', 'dknm_gdocs_log', 'dknm_gdocs_lock', 'dknm_gdocs_paused', 'dknm_gdocs_run', 'dknm_gdocs_orphans' ) as $dknm_gdocs_opt ) {
+foreach ( array( 'dknm_gdocs_settings', 'dknm_gdocs_client_secret', 'dknm_gdocs_token', 'dknm_gdocs_doc_header', 'dknm_gdocs_schema', 'dknm_gdocs_log', 'dknm_gdocs_lock', 'dknm_gdocs_paused', 'dknm_gdocs_run', 'dknm_gdocs_orphans' ) as $dknm_gdocs_opt ) {
 	delete_option( $dknm_gdocs_opt );
 }
 delete_transient( 'dknm_gdocs_access_token' );

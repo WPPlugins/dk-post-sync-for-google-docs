@@ -32,6 +32,7 @@ final class DKNM_GDOCS_Admin {
 	 */
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
+		add_action( 'admin_init', array( __CLASS__, 'register_settings' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'notices' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( DKNM_GDOCS_FILE ), array( __CLASS__, 'action_links' ) );
@@ -73,6 +74,22 @@ final class DKNM_GDOCS_Admin {
 		if ( current_user_can( 'manage_options' ) && DKNM_GDOCS_Settings::is_connected() ) {
 			DKNM_GDOCS_Google::check();
 		}
+	}
+
+	/**
+	 * Registers the optional Doc header option with the Settings API.
+	 * Saving is limited to users who can manage_options (options.php).
+	 */
+	public static function register_settings() {
+		register_setting(
+			'dknm_gdocs_header',
+			DKNM_GDOCS_Settings::HEADER,
+			array(
+				'type'              => 'string',
+				'sanitize_callback' => 'wp_kses_post',
+				'default'           => '',
+			)
+		);
 	}
 
 	/**
@@ -225,6 +242,10 @@ final class DKNM_GDOCS_Admin {
 				delete_transient( $key );
 				$type = in_array( $flash['type'] ?? '', array( 'success', 'error', 'warning', 'info' ), true ) ? $flash['type'] : 'info';
 				echo '<div class="notice notice-' . esc_attr( $type ) . ' is-dismissible"><p>' . esc_html( $flash['msg'] ) . '</p></div>';
+			}
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Flag set by options.php after a Settings API save.
+			if ( isset( $_GET['settings-updated'] ) && 'true' === $_GET['settings-updated'] ) {
+				echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Doc header saved. Run Sync All Posts to apply it to Google Docs that already exist.', 'dk-post-sync-for-google-docs' ) . '</p></div>';
 			}
 		}
 
@@ -674,6 +695,7 @@ final class DKNM_GDOCS_Admin {
 
 		echo '<div class="wrap dknm-gdocs">';
 		echo '<h1>' . esc_html__( 'DK Post Sync for Google Docs', 'dk-post-sync-for-google-docs' ) . '</h1>';
+		echo '<p class="description">' . esc_html__( 'This plugin syncs each published post to a Google Doc so Gemini or an MCP integration can use your site\'s content as a knowledge base, without needing access to the site.', 'dk-post-sync-for-google-docs' ) . '</p>';
 		echo '<nav class="nav-tab-wrapper wp-clearfix" aria-label="' . esc_attr__( 'Secondary menu', 'dk-post-sync-for-google-docs' ) . '">';
 		foreach ( $tabs as $key => $label ) {
 			$cls = 'nav-tab' . ( $key === $tab ? ' nav-tab-active' : '' );
@@ -692,6 +714,24 @@ final class DKNM_GDOCS_Admin {
 		} else {
 			self::render_sync();
 		}
+
+		$dknm_credit_dknm = '<a href="' . esc_url( 'https://dknewmedia.com/?utm_source=wp-admin&utm_medium=plugin&utm_campaign=dk-post-sync-for-google-docs&utm_content=author' ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'DK New Media', 'dk-post-sync-for-google-docs' ) . '</a>';
+		$dknm_credit_mtz  = '<a href="' . esc_url( 'https://martech.zone/?utm_source=wp-admin&utm_medium=plugin&utm_campaign=dk-post-sync-for-google-docs&utm_content=docs' ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Martech Zone', 'dk-post-sync-for-google-docs' ) . '</a>';
+		echo '<p class="description dknm-gdocs-credits">' . wp_kses(
+			sprintf(
+				/* translators: 1: link to DK New Media, 2: link to Martech Zone. */
+				__( 'A plugin by %1$s. Documentation on %2$s.', 'dk-post-sync-for-google-docs' ),
+				$dknm_credit_dknm,
+				$dknm_credit_mtz
+			),
+			array(
+				'a' => array(
+					'href'   => array(),
+					'target' => array(),
+					'rel'    => array(),
+				),
+			)
+		) . '</p>';
 		echo '</div>';
 	}
 
@@ -807,6 +847,19 @@ final class DKNM_GDOCS_Admin {
 		echo '<p><button type="submit" class="button"' . $dis . '>' . esc_html__( 'Save Folder', 'dk-post-sync-for-google-docs' ) . '</button></p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- disabled() output.
 		echo '</form>';
 		echo '</div></div>';
+
+		echo '<div class="dknm-gdocs-panel"><h2>' . esc_html__( 'Doc Header', 'dk-post-sync-for-google-docs' ) . '</h2>';
+		echo '<form method="post" action="' . esc_url( admin_url( 'options.php' ) ) . '">';
+		settings_fields( 'dknm_gdocs_header' );
+		echo '<p><label for="dknm-gdocs-doc-header">' . esc_html__( 'HTML added at the top of every synced Doc', 'dk-post-sync-for-google-docs' ) . '</label></p>';
+		echo '<p><textarea class="large-text code" id="dknm-gdocs-doc-header" name="' . esc_attr( DKNM_GDOCS_Settings::HEADER ) . '" rows="8" cols="80">' . esc_textarea( DKNM_GDOCS_Settings::doc_header() ) . '</textarea></p>';
+		echo '<p class="description">' . esc_html__( 'Optional HTML prepended to the top of every synced Google Doc. Leave this blank for no header. Allowed tags are the same as in posts. These placeholders are replaced for each post:', 'dk-post-sync-for-google-docs' )
+			. ' <code>{post_title}</code>, <code>{permalink}</code>, '
+			. esc_html__( 'and', 'dk-post-sync-for-google-docs' )
+			. ' <code>{date}</code>. '
+			. esc_html__( 'After you change this, run Sync All Posts to update Docs that already exist.', 'dk-post-sync-for-google-docs' ) . '</p>';
+		submit_button( __( 'Save Doc Header', 'dk-post-sync-for-google-docs' ) );
+		echo '</form></div>';
 	}
 
 	/**
@@ -977,6 +1030,6 @@ final class DKNM_GDOCS_Admin {
 		echo '<p class="description">' . esc_html__( 'If the consent screen is External and its publishing status is Testing, Google expires the connection after 7 days and you will need to reconnect. An Internal consent screen, or publishing the app, avoids that. No API key is needed.', 'dk-post-sync-for-google-docs' ) . '</p>';
 		echo '</div>';
 
-		echo '<p class="description dknm-gdocs-disclaimer">' . esc_html__( 'This plugin is not affiliated with, endorsed by, or sponsored by Google LLC. Google, Google Docs, and Google Drive are trademarks of Google LLC.', 'dk-post-sync-for-google-docs' ) . '</p>';
+		echo '<p class="description dknm-gdocs-disclaimer">' . esc_html__( 'This plugin is not affiliated with, endorsed by, or sponsored by Google LLC. Google, Google Docs, Google Drive, and Gemini are trademarks of Google LLC.', 'dk-post-sync-for-google-docs' ) . '</p>';
 	}
 }

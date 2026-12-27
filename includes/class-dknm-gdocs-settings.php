@@ -20,8 +20,9 @@ final class DKNM_GDOCS_Settings {
 	const OPTION        = 'dknm_gdocs_settings';
 	const SECRET        = 'dknm_gdocs_client_secret';
 	const TOKEN         = 'dknm_gdocs_token';
+	const HEADER        = 'dknm_gdocs_doc_header';
 	const SCHEMA_OPTION = 'dknm_gdocs_schema';
-	const SCHEMA        = 1;
+	const SCHEMA        = 2;
 
 	/** Connection status values. */
 	const STATUS_UNCONFIGURED = 'unconfigured';
@@ -46,6 +47,9 @@ final class DKNM_GDOCS_Settings {
 		}
 		if ( false === get_option( self::TOKEN ) ) {
 			add_option( self::TOKEN, array(), '', false );
+		}
+		if ( false === get_option( self::HEADER ) ) {
+			add_option( self::HEADER, '', '', false );
 		}
 		update_option( self::SCHEMA_OPTION, self::SCHEMA, false );
 	}
@@ -93,6 +97,15 @@ final class DKNM_GDOCS_Settings {
 	 */
 	public static function update( array $values ) {
 		update_option( self::OPTION, array_merge( self::all(), $values ), false );
+	}
+
+	/**
+	 * Optional HTML prepended to the top of every synced Doc. Empty means none.
+	 *
+	 * @return string
+	 */
+	public static function doc_header() {
+		return (string) get_option( self::HEADER, '' );
 	}
 
 	/**

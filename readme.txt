@@ -2,19 +2,19 @@
 Contributors: douglaskarr
 Tags: google docs, google drive, sync, backup, export
 Requires at least: 6.1
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Keeps a Google Doc copy of every published post in a Google Drive folder, using your own Google OAuth client.
+Sync published posts to Google Docs so Gemini or an MCP integration can use your content as a knowledge base, without site access.
 
 == Description ==
 
 This plugin is not affiliated with, endorsed by, or sponsored by Google LLC.
 
-DK Post Sync for Google Docs keeps one Google Doc for every published post in a Google Drive folder you choose. The Docs stay current as you publish, edit, unpublish, and delete posts. That makes your content easy to read, search, and share from Google Drive, and easy for Drive-connected tools (AI assistants, search, and so on) to use.
+DK Post Sync for Google Docs keeps one Google Doc for every published post in a Google Drive folder you choose. The purpose is to give tools such as Gemini or an MCP integration a Google Docs copy of your site's content to use as a knowledge base, without granting those tools access to the site itself. The Docs stay current as you publish, edit, unpublish, and delete posts, and they remain easy to read, search, and share from Google Drive.
 
 Each Doc contains:
 
@@ -22,6 +22,8 @@ Each Doc contains:
 * The featured image.
 * The post content, rendered the same way your site renders it. Scripts, forms, and styling are removed, and embeds become links.
 * **Images in This Post**: every image URL with its alt text.
+
+You can also add an optional HTML header at the top of every Doc (Settings → DK Post Sync → Settings). Leave it blank for no header. The placeholders `{post_title}`, `{permalink}`, and `{date}` are replaced for each post.
 
 = How syncing works =
 
@@ -64,9 +66,9 @@ Google's terms and privacy policy apply:
 
 The OAuth client secret and the Google token are stored in your WordPress database (in options that are not autoloaded) and are never shown on a page. You can keep the client ID and secret out of the database by defining them in wp-config.php (see the FAQ).
 
-Google, Google Docs, and Google Drive are trademarks of Google LLC.
+Google, Google Docs, Google Drive, and Gemini are trademarks of Google LLC.
 
-This plugin is developed by [DK New Media](https://dknewmedia.com/?utm_source=wordpress.org&utm_medium=plugin&utm_campaign=dk-post-sync-for-google-docs&utm_content=readme-author). Documentation and updates are published on [Martech Zone](https://martech.zone/?utm_source=wordpress.org&utm_medium=plugin&utm_campaign=dk-post-sync-for-google-docs&utm_content=readme-docs).
+This plugin is developed by [DK New Media](https://dknewmedia.com/?utm_source=wordpress.org&utm_medium=plugin&utm_campaign=dk-post-sync-for-google-docs&utm_content=readme-author). Documentation and updates are published on [Martech Zone](https://martech.zone/wordpress-plugin-dk-post-sync-for-google-docs/?utm_source=wordpress.org&utm_medium=plugin&utm_campaign=dk-post-sync-for-google-docs&utm_content=readme-docs). See our [additional free WordPress plugins on Martech Zone](https://martech.zone/free-wordpress-plugins/?utm_source=wordpress.org&utm_medium=plugin&utm_campaign=dk-post-sync-for-google-docs&utm_content=readme-free-plugins).
 
 == Installation ==
 
@@ -133,12 +135,27 @@ No. Disconnecting revokes the plugin's access at Google and stops syncing. Unins
 
 No. Saving a post only adds it to a queue. The Google requests run in the background through WP-Cron, or on the Sync tab while you have it open.
 
+= Can I add a header to every Google Doc? =
+
+Yes. On **Settings → DK Post Sync → Settings** there is an optional HTML field prepended to the top of every synced Doc. Leave it blank if you do not want a header. Allowed tags are the same as in posts. You can include these placeholders, which are replaced for each post:
+
+    {post_title}
+    {permalink}
+    {date}
+
+`{date}` uses the date format from Settings → General and the post's published date. After you change the header, click **Sync All Posts** on the Sync tab to update Docs that already exist.
+
 == Screenshots ==
 
 1. The Google Connection tab before setup: the redirect URI with a Copy button, the client fields, and the Google Cloud setup steps.
 2. The Sync tab before Google is connected: the notice and the disabled controls.
 
 == Changelog ==
+
+= 1.0.1 =
+* Describes the plugin's purpose: syncing posts to Google Docs so Gemini or an MCP integration can use the content as a knowledge base, without access to the site.
+* Optional HTML header prepended to every synced Doc, with {post_title}, {permalink}, and {date} placeholders.
+* Adds DK New Media and Martech Zone credit links.
 
 = 1.0.0 =
 * First public release.
@@ -150,6 +167,9 @@ No. Saving a post only adds it to a queue. The Google requests run in the backgr
 * Reads SEO fields from Rank Math or Yoast SEO.
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+Optional HTML header for synced Docs, and a clearer description of using the Docs as a knowledge base for Gemini or an MCP integration.
 
 = 1.0.0 =
 First public release.
